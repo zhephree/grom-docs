@@ -96,6 +96,6 @@ The repo is public and MIT licensed; the site is world-readable. Don't put priva
 ## Known constraints
 
 - **`base` is `/grom-docs/`.** If the repo is renamed or a custom domain is attached, change it in `config.mts` (to `/` for a domain, plus a `CNAME` file in `docs/public/`).
-- **grom npm package:** publishing as `@zhephree/grom` (command stays `grom`). Unscoped `grom` on npm belongs to an unrelated 2014 placeholder — never lead with `npm install -g grom`. Until the scoped package is published, the install page documents the GitHub/checkout flow.
+- **grom npm package:** published as `@zhephree/grom` (command stays `grom`; `npm install -g @zhephree/grom`, `npx @zhephree/grom …`, or `npm install -g github:zhephree/grom`). Unscoped `grom` on npm belongs to an unrelated 2014 placeholder — never lead with `npm install -g grom`.
 - **Pre-release.** Nothing here should promise stability.
 - **Drift:** run `npm run docs:check-sync -- --grom /path/to/grom` after grom CLI/config/MCP changes.

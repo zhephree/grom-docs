@@ -13,7 +13,7 @@ Grom reads one JSON file:
 
 `XDG_CONFIG_HOME` is respected (`$XDG_CONFIG_HOME/grom/config.json`). On Windows the fallback is `%APPDATA%/grom/config.json`.
 
-`grom init` creates the file. `config.example.json` in the repo is the canonical annotated reference — it carries `_comment_*` keys explaining the non-obvious parts. You can delete the comments; validation ignores unknown `_comment_*` keys.
+`grom init` creates the file with clean defaults (detecting existing common checkout folders into `scanRoots`; no example repos or hosts). `config.example.json` in the repo is the canonical annotated reference — it carries `_comment_*` keys explaining the non-obvious parts. You can delete the comments; validation ignores unknown `_comment_*` keys.
 
 The dashboard **Config** page follows the same file section by section: Discovery, Repos, Automation, Scanning, Notifications, Network, Appearance, Shell log, Cleanup, and Raw JSON.
 

@@ -51,7 +51,7 @@ Only needed if you use **Fix / autofix**, the PR chaperone, or Scan:
 | `gemini` | `gemini` |
 | `cursor` | `cursor-agent` |
 
-Set `defaults.agent` (or per-repo `agent`) to a preset, a bare command, or a custom `{command, args, cwd}` object. On macOS 26+ with Apple Intelligence enabled, models such as `prGenerateModel`, `issueGenerateModel`, `approverModel`, `scan.model`, and `scan.verifierModel` accept `apple-fm` (on-device Foundation Model) instead of a CLI; autofix and the chaperone still need an agent because they edit files and run commands. See [Agents and autofix](/config/agents).
+Set `defaults.agent` (or per-repo `agent`) to a preset, a bare command, or a custom `{command, args, cwd}` object. `grom doctor` probes the configured agent CLI(s) and warns when one is missing. On macOS 26+ with Apple Intelligence enabled, models such as `prGenerateModel`, `issueGenerateModel`, `approverModel`, `scan.model`, and `scan.verifierModel` accept `apple-fm` (on-device Foundation Model) instead of a CLI; autofix and the chaperone still need an agent because they edit files and run commands. See [Agents and autofix](/config/agents).
 
 ## Platform notes
 
@@ -66,7 +66,7 @@ Set `defaults.agent` (or per-repo `agent`) to a preset, a bare command, or a cus
 grom doctor
 ```
 
-`doctor` checks the config file, `scanRoots`, `git`, `ssh`, each host CLI it thinks you need, notifications, auth, approval policies, and whether the dashboard port is free. `grom doctor --json` gives the same checks machine-readable.
+`doctor` checks the config file, `scanRoots`, `git`, `ssh`, each host CLI it thinks you need, the configured agent CLI(s) for Fix/autofix/chaperone/scan, notifications, auth, approval policies, and whether the dashboard port is free. `grom doctor --json` gives the same checks machine-readable.
 
 ::: tip
 `doctor` only *warns* about a missing `gh` when your config never asks for GitHub. If you see a warning you don't expect, look at `defaults.bugs` and `defaults.scm` first.

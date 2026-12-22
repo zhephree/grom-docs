@@ -304,7 +304,7 @@ See [Scan](/config/scan).
 grom serve [--port 4747] [--host 127.0.0.1] [restart|stop|status]
 ```
 
-Starts the dashboard in the background (pidfile and log under `~/.cache/grom/`). Flags beat `GROM_HOST` / `GROM_PORT`, which beat `serve.host` / `serve.port`. `restart`, `stop`, and `status` manage the background server.
+Starts the dashboard in the foreground (`Ctrl+C` stops it); pidfile and log live under `~/.cache/grom/`. Flags beat `GROM_HOST` / `GROM_PORT`, which beat `serve.host` / `serve.port`. `restart`, `stop`, and `status` manage the detached background server (`restart` starts or reboots it detached).
 
 ### `grom init`
 

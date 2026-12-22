@@ -11,7 +11,7 @@ Start here:
 grom doctor
 ```
 
-It checks the config file, `scanRoots`, `git`, `ssh`, each host CLI, notifications, auth, approval policies, and the serving port. Every line is `ok`, `warn`, or `fail`, and warnings explain what's degraded.
+It checks the config file, `scanRoots`, `git`, `ssh`, each host CLI, the configured agent CLI(s), notifications, auth, approval policies, and the serving port. Every line is `ok`, `warn`, or `fail`, and warnings explain what's degraded.
 
 ## Nothing discovered
 
@@ -116,7 +116,7 @@ Autofix, the chaperone, and scan need an agent CLI from your `PATH` (default: `o
 which opencode   # or claude, codex, aider, gemini, cursor-agent
 ```
 
-`grom doctor` doesn't probe third-party agent binaries yet; run `grom autofix <id> --dry-run` to see the exact command and cwd before a real run. See [Agents and autofix](/config/agents).
+`grom doctor` reports the configured agent command as missing (with which field set it) but can't verify custom arg templates or whether the agent is authenticated. Run `grom autofix <id> --dry-run` to see the exact command and cwd before a real run. See [Agents and autofix](/config/agents).
 
 ## Starting over
 
@@ -124,7 +124,7 @@ Only if you mean it:
 
 ```sh
 grom clean --dry-run     # inspect first
-grom init --force        # overwrite config (back it up first if it has real values)
+grom init --force        # overwrite config with clean defaults (previous saved as config.json.bak)
 ```
 
-`grom clean` removes pruneable cache and task state. `grom init --force` overwrites the config — back it up first if it has real values.
+`grom clean` removes pruneable cache and task state. `grom init --force` overwrites the config with clean defaults (detecting existing checkout roots; no example repos) and backs up the previous file as `config.json.bak` — still restore/back it up first if it has real values.

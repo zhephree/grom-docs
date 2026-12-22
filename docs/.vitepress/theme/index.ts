@@ -7,7 +7,7 @@ import './custom.css'
 function prereleaseBanner() {
 	return h('div', { class: 'grom-prerelease', role: 'status' }, [
 		h('span', { class: 'grom-prerelease__dot', 'aria-hidden': 'true' }),
-		h('span', null, 'Grom is pre-release — not released, not in production. Breaking changes expected.'),
+		h('span', null, 'Grom is pre-release — 0.4.0 is public, but APIs and config may still change.'),
 		h('a', { href: withBase('/guide/install') }, 'Install'),
 	])
 }

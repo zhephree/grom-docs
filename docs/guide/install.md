@@ -1,63 +1,77 @@
 ---
 title: Install
-description: Clone the repo and link the CLI. Grom is pre-release and not on npm.
+description: Install the Grom CLI from npm or GitHub, verify it, and update it.
 ---
 
 # Install
 
-Grom is pre-release, so it isn't published to npm. Install it from a checkout.
+Grom runs on Node.js 20+ with git available (see [Requirements](/guide/requirements) for the optional host CLIs and agent CLIs).
 
 ```sh
-git clone git@github.com:zhephree/grom.git
+npm install -g @zhephree/grom
+```
+
+The binary is called `grom`. Verify:
+
+```sh
+grom --version   # 0.4.0
+grom --help
+```
+
+::: danger Don't run `npm install -g grom`
+The unscoped name `grom` on the public npm registry belongs to an unrelated `0.0.0` placeholder package from 2014. `npm install -g grom` fetches that, not this project. Always install **`@zhephree/grom`**.
+:::
+
+## Try it without installing
+
+```sh
+npx @zhephree/grom --version
+npx @zhephree/grom status
+```
+
+`npx` downloads the package into the cache and runs the single `grom` binary.
+
+## Install from GitHub
+
+To run the current `main` (or a release that isn't on npm yet):
+
+```sh
+npm install -g github:zhephree/grom
+```
+
+Grom has zero runtime dependencies and its dashboard fonts/highlighter are vendored, so npm just clones the repo and links the binary — no build, no install script.
+
+## From a checkout (contributors)
+
+```sh
+git clone https://github.com/zhephree/grom.git
 cd grom
 npm link
 ```
 
-`npm link` installs the local package globally and puts `grom` on your `PATH` as a symlink back to the checkout. Edits to the source take effect immediately — there's nothing to rebuild.
-
-Verify:
-
-```sh
-grom --help
-```
-
-You should see the command list and `grom 0.1.0` at the top.
-
-::: danger Don't run `npm install -g grom`
-The name `grom` on the public npm registry belongs to an unrelated `0.0.0` placeholder package from 2014. `npm install -g grom` fetches that, not this project. Use the clone + link flow above.
-:::
-
-## Without linking
-
-You can always run the entry point directly:
-
-```sh
-git clone git@github.com:zhephree/grom.git
-node grom/bin/grom status
-```
-
-This is useful for a one-off try, but every command gets longer, and the dashboard's `restart`/`stop` helpers expect a linked `grom`.
+`npm link` installs the local package globally and puts `grom` on your `PATH` as a symlink back to the checkout. Edits to the source take effect immediately — there's nothing to rebuild. Run `npm install` in the checkout only for the dev tools (`npm test`, `npm run format`, Playwright capture).
 
 ## Updating
 
 ```sh
-cd grom
-git pull
-npm install    # only when package.json changes
+npm install -g @zhephree/grom@latest
 ```
 
-Since `npm link` points at the checkout, the new code is live after the pull. If the dashboard is running, restart it:
+If the dashboard is running, restart it so the server picks up the new code and rebinds:
 
 ```sh
 grom serve restart
 ```
+
+For a linked checkout, `git pull` makes the new code live immediately; restart the dashboard the same way.
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | Config | `~/.config/grom/config.json` |
-| Cache (overview, state, tasks, scans) | `~/.cache/grom/` |
+| Templates & instructions | `~/.config/grom/templates/`, `~/.config/grom/instructions/` |
+| Cache (overview, state, tasks, scans, notifications) | `~/.cache/grom/` |
 | Local grom issues | `~/.local/share/grom/issues/` |
 | Serve log and pidfile | `~/.cache/grom/serve.log`, `~/.cache/grom/serve.pid` |
 
@@ -65,4 +79,4 @@ grom serve restart
 
 ## Next
 
-- [First run](/guide/first-run) — write a config and get a queue
+- [First run](/guide/first-run) — config, discovery, first queue
