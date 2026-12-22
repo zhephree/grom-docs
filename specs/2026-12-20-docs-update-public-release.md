@@ -1,7 +1,7 @@
 # grom-docs update for public release
 
 **Date:** 2026-12-20 (updated 2026-12-22)
-**Status:** Pass A implemented on branch `docs/pass-a-sync` (PR #1); Pass B implemented locally on the same branch after `@zhephree/grom@0.1.0` published (uncommitted).
+**Status:** Pass A + Pass B merged in PR #1 (merge commit `a3fb90a`); 0.4.1 version-reference bump on branch `docs/version-0.4.1` (pending publish of `@zhephree/grom@0.4.1`).
 **Repo:** `zhephree/grom-docs` (going public, `main` at `a8a1981`, VitePress; live output currently 200 at `https://zhephree.github.io/grom-docs/`)
 **Paired grom plan:** `/Users/geoffreygauchet/tools/grom/docs/brainstorms/2026-12-20-public-release-and-docs.md`
 **Package name:** locked to **`@zhephree/grom`** (bin `grom`)
@@ -74,7 +74,7 @@ These cover features since 2026-11-23 that currently have no home. Sidebar group
 - Package name is **locked: `@zhephree/grom`**; install/first-run pages (Pass B) wait for final grom behavior.
 - Decide grom-docs repo visibility (decided public; benefit case: working edit links, docs PRs/issues, MIT LICENSE); `editLink` stays.
 - Pass A completed on branch `docs/pass-a-sync`: guide requirements/what-is/dashboard/troubleshooting, all config pages + new repos/autonomy/chaperone/approvals/templates/pr-safety/network/shell-log/cleanup pages, reference cli/config-keys/env-vars, recipes, landing + screenshot, sync script + PR CI build, LICENSE/README/sidebar. Verified `docs:check-sync` ok and `docs:build` clean.
-- Pass B implemented locally (uncommitted): `install` page (npm/GitHub/npx/link/update + squatted-name callout), `first-run` (new clean `grom init`, `grom doctor`, generic status examples, correct foreground/background serve behavior), theme banner wording (0.1.0 public pre-release), README constraints (published), requirements/troubleshooting doctor agent-CLI checks, config overview init wording, reference/cli serve wording.
+- Pass B merged in PR #1: `install` page (npm/GitHub/npx/link/update + squatted-name callout), `first-run` (new clean `grom init`, `grom doctor`, generic status examples, correct foreground/background serve behavior), theme banner wording (current version public pre-release), README constraints (published), requirements/troubleshooting doctor agent-CLI checks, config overview init wording, reference/cli serve wording. Follow-up bump to 0.4.1 after fixing `VERSION` to read package.json.
 - Do not edit `docs/`-adjacent planning files until ready; planning notes must stay in `specs/` (VitePress publishes everything under `docs/`).
 - Work on a branch/worktree in grom-docs (repo is on `main`); don't commit until asked.
 

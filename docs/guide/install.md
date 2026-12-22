@@ -14,7 +14,7 @@ npm install -g @zhephree/grom
 The binary is called `grom`. Verify:
 
 ```sh
-grom --version   # 0.4.0
+grom --version   # 0.4.1
 grom --help
 ```
 
