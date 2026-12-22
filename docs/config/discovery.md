@@ -5,7 +5,7 @@ description: How Grom finds local checkouts and matches them to repos.
 
 # Discovery
 
-Grom needs to know which local directories correspond to which `owner/repo`. It figures that out from git remotes.
+Grom needs to know which local directories correspond to which `owner/repo`. It figures that out from git remotes. The dashboard's **Config → Discovery** page edits these settings; it is sourcing-only — scan roots, host overrides, and the global bug/code-host defaults.
 
 ## `scanRoots`
 
@@ -60,11 +60,9 @@ Explicit entries can pin a checkout, which makes them work even outside `scanRoo
 
 ## Detail mode changes the source of truth
 
-When `defaults.bugs` is `detail`, Grom asks the Detail CLI for its repo registry and matches your locals against that list. The Detail registry wins; local discovery only supplies paths.
+When `defaults.bugs` is `detail`, Grom asks the Detail CLI for its repo registry and matches your locals against that list. The Detail registry wins for Detail-sourced repos; local discovery only supplies paths.
 
-In every other mode, tracking is the hybrid described above: explicit `repos` keys plus auto-discovered locals.
-
-You'll notice the difference when switching modes: the repo count can jump or collapse because the two sets aren't the same. Grom detects the mode change and skips the transient-drop merge, so repos don't disappear from the cache for a refresh cycle.
+Explicit `config.repos` entries whose `bugs` source is **not** detail (`github`, `gitlab`, `forgejo`, `grom`) stay tracked through their own provider, so mixed Detail + github/grom setups work and per-repo `bugs` overrides stay live. Detail-sourced config entries for repos Detail no longer lists are not revived, and auto-discovery stays out of detail mode. Switching modes can change the tracked repo count; Grom detects the baseline mode change and skips the transient-drop merge so repos don't disappear from the cache for a refresh cycle.
 
 ## Inspect what was found
 
@@ -72,9 +70,10 @@ You'll notice the difference when switching modes: the repo count can jump or co
 grom repos --json
 ```
 
-This prints the tracked set with paths. It's the fastest way to answer "why isn't this repo in my queue?"
+This prints the tracked set with paths. It's the fastest way to answer "why isn't this repo in my queue?" The dashboard's Config → Repos list adds discovered/configured tags, missing-path notes, and a search filter.
 
 ## Next
 
+- [Repos](/config/repos)
 - [Bug sources](/config/bug-sources)
 - [SCM hosts](/config/scm-hosts)

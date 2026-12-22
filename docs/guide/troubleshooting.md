@@ -11,7 +11,7 @@ Start here:
 grom doctor
 ```
 
-It checks the config file, `scanRoots`, `git`, `ssh`, each host CLI, notifications, auth, and the serve port. Every line is `ok`, `warn`, or `fail`, and warnings explain what's degraded.
+It checks the config file, `scanRoots`, `git`, `ssh`, each host CLI, the configured agent CLI(s), notifications, auth, approval policies, and the serving port. Every line is `ok`, `warn`, or `fail`, and warnings explain what's degraded.
 
 ## Nothing discovered
 
@@ -35,7 +35,7 @@ Do not hand-edit around it — the value is wrong. Fix the key, or restore the p
 mv ~/.config/grom/config.json.bak ~/.config/grom/config.json
 ```
 
-Every save keeps one rolling backup in the same directory (`config.json.bak`, previous version only).
+Every save keeps one rolling backup in the same directory (`config.json.bak`, previous version only). The dashboard shows the same validation rules inline and in the Raw JSON page before saving.
 
 ## `gh` isn't authenticated
 
@@ -44,7 +44,7 @@ gh auth status
 gh auth login
 ```
 
-Grom shells out to `gh`, so it sees exactly what your shell sees. If it works in your terminal but not from the dashboard, the dashboard server may have been started in an environment without your `PATH` or token. Restart it from a normal shell session.
+Grom shells out to `gh`, so it sees exactly what your shell sees. If it works in your terminal but not from the dashboard, the dashboard server may have been started in an environment without your `PATH` or token. Restart it from a normal shell session, or wire `GROM_TOKEN` / `GH_TOKEN` the way you run it.
 
 ## Port already in use
 
@@ -62,10 +62,10 @@ grom serve --port 4848
 
 ## Dashboard loads but data is stale
 
-Overview data is cached in `~/.cache/grom/overview.json` and served for fast first paint before a live refresh. If a repo's numbers look frozen:
+Overview data is cached in `~/.cache/grom/overview.json` and in the server's memory (stale-while-revalidate for 15s by default; `GROM_OVERVIEW_CACHE_MS` changes it, `0` disables). The dashboard paints cached data fast and re-fetches live. If a repo's numbers look frozen:
 
 1. Check that the repo is still matched (`grom repos --json`).
-2. Restart the server (`grom serve restart`).
+2. Use the topbar Refresh (forces a fresh build) or restart the server (`grom serve restart`).
 3. If the cache itself is suspect, delete it and let it rebuild:
 
 ```sh
@@ -76,13 +76,28 @@ The cache is disposable. Don't delete `~/.config` — that's your config.
 
 ## Deploy shows `unknown`
 
-Live deploy state comes from a per-repo probe. `unknown` usually means:
+Live deploy state comes from a per-env probe. `unknown` usually means:
 
-- `deploy` is missing or `type: "none"`.
+- `deploy` is missing or `type: "none"` for that environment.
 - An `ssh-pull` or `docker` probe couldn't reach the host.
-- A `script` deploy has no `statusProbe`, and no successful `grom deploy` has recorded a `lastRun` yet.
+- A `script` deploy has no `statusProbeGit` / `statusProbe`, and no successful `grom deploy` has recorded a `lastRun` yet.
+- The config uses environments (`environments` / `deployByEnv`) but that env has no target and inherits from nothing.
 
-See [Deploy](/config/deploy).
+A PR that hasn't merged shows no live reference. After merge, a live sha only matches the PR's merge commit when the probe returns that exact commit; otherwise the rail reads `merged as <sha>` with a neutral deployed badge. See [Deploy](/config/deploy).
+
+## A merge was refused
+
+The merge gate and safety guards refuse before mutating anything:
+
+| Code / message | Cause | Fix |
+|---|---|---|
+| Green gate | CI is red or pending, or required checks aren't green | Wait for checks, fix them, or force if you mean it |
+| `STALE_BASE` | The branch reverted files the target already changed | From the dashboard choose **Repair branch** (restores `origin/<base>` files and force-pushes with lease), or **Merge anyway** with a written reason; force in the CLI is blunt |
+| `APPROVALS_*` | `.grom/approvals.json` requires seats or blocks a path | Get approvals or satisfy the policy; `force` overrides enforce mode |
+| `DELETE_PARENT_BRANCH` | Deleting the branch would close open stacked child PRs | Keep the branch, or pass `allowDeleteParentBranch` / confirm in the modal |
+| `ALREADY_MERGED` / `ALREADY_CLOSED` | Preflight found the PR already terminal | Refresh the view |
+
+Merge failures are recorded client-side per PR with a Retry action; transient GitHub merge errors retry once. See [PR safety](/config/pr-safety) and [Approvals](/config/approvals).
 
 ## A background task is stuck
 
@@ -91,7 +106,17 @@ grom jobs
 grom logs <id> --tail
 ```
 
-Kill it with `grom jobs kill <id>`. Task state lives in `~/.cache/grom/tasks/`; `grom clean` prunes terminal tasks.
+Kill it with `grom jobs kill <id>` (owned tasks) or `grom autofix kill <bug_id>`. Scans run inside the server process and refuse to be killed as tasks; stop the server or turn scan off. Task state lives in `~/.cache/grom/tasks/`; `grom clean` prunes terminal task dirs.
+
+## Fix / autofix does nothing
+
+Autofix, the chaperone, and scan need an agent CLI from your `PATH` (default: `opencode`). Check the command in `defaults.agent` (or the repo override) matches something installed:
+
+```sh
+which opencode   # or claude, codex, aider, gemini, cursor-agent
+```
+
+`grom doctor` reports the configured agent command as missing (with which field set it) but can't verify custom arg templates or whether the agent is authenticated. Run `grom autofix <id> --dry-run` to see the exact command and cwd before a real run. See [Agents and autofix](/config/agents).
 
 ## Starting over
 
@@ -99,7 +124,7 @@ Only if you mean it:
 
 ```sh
 grom clean --dry-run     # inspect first
-grom init --force        # rewrite config from the example
+grom init --force        # overwrite config with clean defaults (previous saved as config.json.bak)
 ```
 
-`grom clean` removes pruneable cache and task state. `grom init --force` overwrites the config — back it up first if it has real values.
+`grom clean` removes pruneable cache and task state. `grom init --force` overwrites the config with clean defaults (detecting existing checkout roots; no example repos) and backs up the previous file as `config.json.bak` — still restore/back it up first if it has real values.

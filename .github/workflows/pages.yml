@@ -3,6 +3,7 @@ name: Deploy docs
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,6 +27,16 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Check docs sync against grom
+        run: |
+          if curl -sf https://api.github.com/repos/zhephree/grom >/dev/null; then
+            git clone --depth 1 https://github.com/zhephree/grom .grom-src
+            node scripts/check-docs-sync.mjs --grom .grom-src
+          else
+            echo "zhephree/grom is not public yet — skipping cross-repo docs sync check"
+          fi
+
       - run: npm run docs:build
 
       - uses: actions/configure-pages@v5
@@ -35,6 +46,7 @@ jobs:
           path: docs/.vitepress/dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
