@@ -2,12 +2,14 @@
   "name": "grom-docs",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Documentation site for grom",
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "docs:check-sync": "node scripts/check-docs-sync.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

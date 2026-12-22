@@ -1,11 +1,11 @@
 ---
 title: UI and sounds
-description: Theme, priority palette, nav stats, and optional sound effects.
+description: Theme, priority palette, queue stats, and optional sound effects — edited in Config → Appearance.
 ---
 
 # UI and sounds
 
-Everything visual lives under `ui`. It's stored in config so it survives browsers, with per-browser `localStorage` taking precedence for theme and sounds.
+Everything visual lives under `ui`. Edit it in **Config → Appearance** (two card columns: Theme + Queue stats on the left, Priority palette + Sounds on the right). It's stored in config so it survives browsers, with per-browser `localStorage` taking precedence for theme and sounds.
 
 ## Theme
 
@@ -19,7 +19,7 @@ Everything visual lives under `ui`. It's stored in config so it survives browser
 | `dark` | Force dark |
 | `system` | Follow `prefers-color-scheme` (default) |
 
-The dashboard also has a theme toggle in the nav. That writes `localStorage`, which wins over config for that browser.
+Trying a theme applies it everywhere immediately (preview); saving makes it the shared default. The checked option is your preference, not the resolved OS theme; the caption reports what's currently rendered. The nav toggle writes `localStorage grom:theme`, which wins over config for that browser.
 
 ## Priority palette
 
@@ -34,15 +34,15 @@ The dashboard also has a theme toggle in the nav. That writes `localStorage`, wh
 | `ocean` | Teal/blue |
 | `ember` | Warm red/orange |
 
-Priority pills (P1/P2/P3) are recolored consistently across the queue, badges, and detail views.
+Priority pills (P1/P2/P3) and the `SEC` badge are recolored consistently across the queue, badges, and detail views. Previews show both light and dark surfaces; colors always pair with text (P1/P2/P3/SEC), never color alone.
 
-## Queue strip on every page
+## Queue stats
 
 ```json
 { "ui": { "showNavStats": true } }
 ```
 
-`true` (default) keeps the queue strip visible on every page on desktop. `false` restores queue-only display.
+`true` (default) keeps the queue summary strip visible on every desktop page. `false` restores queue-only display. On phones the strip stays visible; the toggle is disabled with a note below 640px. Desktop changes apply when you save.
 
 ## Sounds
 
@@ -66,10 +66,10 @@ Sound is off by default. It's synthesized in the browser with WebAudio — no au
 
 | Key | Values | Meaning |
 |---|---|---|
-| `enabled` | boolean | Master switch |
-| `volume` | `0`–`1` | Playback volume |
+| `enabled` | boolean | Master switch (body hidden while off, header stays visible) |
+| `volume` | `0`–`1` | Playback volume, with Mute/Unmute |
 | `pack` | `subtle` / `playful` | Tone set |
-| `success` / `error` / `arrival` / `task` | boolean | Per-event switches |
+| `success` / `error` / `arrival` / `task` | boolean | Per-event switches, each with a Preview button |
 
 Per-repo override:
 
@@ -81,8 +81,9 @@ Per-repo override:
 }
 ```
 
-Precedence is `localStorage` → `repos[repo].sounds` → `ui.sounds`.
+Precedence is `localStorage grom:sounds` → `repos[repo].sounds` → `ui.sounds`. A single shared `AudioContext` is reused (a replaced context is closed; Safari caps concurrent contexts) and only created on user gesture. Unsaved sound/theme previews revert on Discard.
 
 ## Next
 
 - [The dashboard](/guide/dashboard)
+- [Repos](/config/repos)

@@ -22,11 +22,21 @@ npm run docs:preview   # serves the built output, base included
 
 The build fails on dead internal links. That's the main safety net; don't disable it.
 
+## Drift check
+
+The reference tables must track the grom repo. `scripts/check-docs-sync.mjs` compares this site against a grom checkout:
+
+```sh
+node scripts/check-docs-sync.mjs --grom /path/to/grom
+```
+
+It checks CLI commands and flags (`grom --help`), config keys (`config.example.json` + defaults), MCP tool names (`lib/mcp/registry.mjs`), and bug sources (`VALID_BUGS` + `--where`), and fails naming what's missing. CI runs it on pushes and PRs once `zhephree/grom` is public (before that the workflow step skips with a message).
+
 ## Adding a page
 
 1. Create the markdown file under `docs/guide/`, `docs/config/`, `docs/reference/`, or `docs/recipes/`.
 2. Add `title` and `description` to the frontmatter.
-3. Add it to the matching sidebar in `docs/.vitepress/config.mts`.
+3. Add it to the matching sidebar in `docs/.vitepress/config.mts` (the sidebar mirrors grom's Config sections: Configuration, Automation, More config).
 
 ```md
 ---
@@ -58,8 +68,12 @@ docs/
 │     ├─ custom.css       # grom tokens → VitePress variables, fonts
 │     └─ fonts/           # woff2, copied from the grom dashboard
 ├─ public/logo.svg
+├─ public/dashboard-queue.png
 ├─ guide/  config/  reference/  recipes/
 └─ index.md
+scripts/
+└─ check-docs-sync.mjs    # cross-repo reference drift check
+specs/                    # planning docs (outside docs/ on purpose)
 ```
 
 ## Theme
@@ -70,17 +84,18 @@ Fonts are byte-identical per family (Space Grotesk and JetBrains Mono ship one v
 
 ## Deploy
 
-Push to `main`. `.github/workflows/pages.yml` builds and publishes through GitHub Actions.
+Push to `main`. `.github/workflows/pages.yml` builds and publishes through GitHub Actions. Pull requests build (dead-link check + sync check) without deploying.
 
 One-time setup on a fresh repo:
 
 1. Settings → Pages → **Source: GitHub Actions**.
 2. Push to `main`.
 
-The repo is private; the published site is public. GitHub Pages output from a private repo is world-readable on Pro (private Pages is Enterprise-only). Keep that in mind before adding internal-only notes.
+The repo is public and MIT licensed; the site is world-readable. Don't put private notes or secrets in `docs/` (planning docs go in `specs/`).
 
 ## Known constraints
 
 - **`base` is `/grom-docs/`.** If the repo is renamed or a custom domain is attached, change it in `config.mts` (to `/` for a domain, plus a `CNAME` file in `docs/public/`).
-- **grom is not on npm.** The install page leads with clone + `npm link` for a reason: `npm install -g grom` fetches an unrelated 2014 placeholder package.
+- **grom npm package:** publishing as `@zhephree/grom` (command stays `grom`). Unscoped `grom` on npm belongs to an unrelated 2014 placeholder — never lead with `npm install -g grom`. Until the scoped package is published, the install page documents the GitHub/checkout flow.
 - **Pre-release.** Nothing here should promise stability.
+- **Drift:** run `npm run docs:check-sync -- --grom /path/to/grom` after grom CLI/config/MCP changes.

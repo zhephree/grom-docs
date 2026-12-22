@@ -13,7 +13,7 @@ description: Node 20+, git, and the CLI for whichever code host you use.
 | **git** | Worktrees, branch checks, and deploy probes | `git --version` |
 | **npm** | Installing and `npm link` | `npm -v` |
 
-There is no build step, no TypeScript, no bundler. If Node can run `bin/grom`, you're done.
+There is no build step, no TypeScript, no bundler. Runtime code uses only Node built-ins; the dashboard's fonts and syntax highlighter are vendored, so nothing extra needs to be installed to run Grom.
 
 ## Per host
 
@@ -23,19 +23,42 @@ Install only the CLI for the hosts you actually use. Grom shells out to these; i
 |---|---|---|
 | `gh` | `bugs=github` or `scm=github` (the defaults) | [cli.github.com](https://cli.github.com) |
 | `glab` | `bugs=gitlab` or `scm=gitlab` | [gitlab.com/gitlab-org/cli](https://gitlab.com/gitlab-org/cli) |
-| `bb` | `scm=bitbucket` | your Bitbucket CLI of choice |
+| `bkt` | `scm=bitbucket` | [bitbucket-cli](https://github.com/avivsinai/bitbucket-cli) (`brew install bitbucket-cli`) |
 | `detail` | `bugs=detail` | your Detail CLI |
 | `ssh` | `deploy.type = "ssh-pull"` or `"docker"` | usually preinstalled |
 
-Grom assumes these are already authenticated the way you'd use them by hand. `gh auth login`, `glab auth login`, and so on.
+Grom assumes these are already authenticated the way you'd use them by hand. `gh auth login`, `glab auth login`, `bkt auth login`, and so on.
 
-For Forgejo there is no CLI: set `FORGEJO_TOKEN` (or `GITEA_TOKEN`) in the environment.
+Two sources are API-only and need no CLI:
+
+| Source | Token |
+|---|---|
+| Forgejo (`scm=forgejo` / `bugs=forgejo`) | `FORGEJO_TOKEN` or `GITEA_TOKEN` |
+| Monday.com (`bugs=monday`) | `MONDAY_API_TOKEN` or `MONDAY_TOKEN` |
+
+Keep tokens in the environment, never in `config.json`.
+
+## Optional: agent CLIs
+
+Only needed if you use **Fix / autofix**, the PR chaperone, or Scan:
+
+| Preset | Command |
+|---|---|
+| `opencode` (default) | `opencode` |
+| `claude` | `claude` |
+| `codex` | `codex` |
+| `aider` | `aider` |
+| `gemini` | `gemini` |
+| `cursor` | `cursor-agent` |
+
+Set `defaults.agent` (or per-repo `agent`) to a preset, a bare command, or a custom `{command, args, cwd}` object. On macOS 26+ with Apple Intelligence enabled, models such as `prGenerateModel`, `issueGenerateModel`, `approverModel`, `scan.model`, and `scan.verifierModel` accept `apple-fm` (on-device Foundation Model) instead of a CLI; autofix and the chaperone still need an agent because they edit files and run commands. See [Agents and autofix](/config/agents).
 
 ## Platform notes
 
 - macOS and Linux are the primary targets.
 - Config and cache paths respect `XDG_CONFIG_HOME` and `XDG_CACHE_HOME`.
-- On Windows they fall back to `%APPDATA%/grom` and `%LOCALAPPDATA%/grom`. The dashboard is a local web app, so the browser side works anywhere.
+- On Windows the paths fall back to `%APPDATA%/grom` and `%LOCALAPPDATA%/grom`, and the dashboard is a local web app, so the browser side works anywhere. CLI and dashboard features that use POSIX process groups, `bash -c` deploy scripts, SSH, or the systemd unit are not on par with macOS/Linux; Windows support is best-effort, not fully tested.
+- `apple-fm` requires macOS 26+ with Apple Intelligence; everywhere else it reports unavailable and the configured agent path stays in use.
 
 ## Check it all at once
 
@@ -43,7 +66,7 @@ For Forgejo there is no CLI: set `FORGEJO_TOKEN` (or `GITEA_TOKEN`) in the envir
 grom doctor
 ```
 
-`doctor` checks the config file, `scanRoots`, `git`, `ssh`, each host CLI it thinks you need, notifications, auth, and whether the dashboard port is free. `grom doctor --json` gives the same checks machine-readable.
+`doctor` checks the config file, `scanRoots`, `git`, `ssh`, each host CLI it thinks you need, notifications, auth, approval policies, and whether the dashboard port is free. `grom doctor --json` gives the same checks machine-readable.
 
 ::: tip
 `doctor` only *warns* about a missing `gh` when your config never asks for GitHub. If you see a warning you don't expect, look at `defaults.bugs` and `defaults.scm` first.

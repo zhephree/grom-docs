@@ -26,7 +26,7 @@ grom bug list --repo all --json
 grom bug show gh-42
 ```
 
-Use a qualified (`owner/repo#gh-42`) or keyed (`MYAP-gh-42`) reference when the bare ID is ambiguous. See [Issue keys](/config/issue-keys).
+Use a qualified (`owner/repo#gh-42`) or keyed (`MYAP-GH-42`) reference when the bare ID is ambiguous. See [Issue keys](/config/issue-keys). Other sources work the same way (`gl-42`, `forgejo-42`, `monday-42`, `grom-7`, `bug_abc123`).
 
 ## 3. Get a worktree
 
@@ -34,7 +34,7 @@ Use a qualified (`owner/repo#gh-42`) or keyed (`MYAP-gh-42`) reference when the 
 grom worktree gh-42
 ```
 
-Prints a path under the repo's worktree directory. Your main checkout stays untouched.
+Prints a path under the repo's worktree directory, or resumes an existing worktree/branch for that bug. Your main checkout stays untouched.
 
 ```sh
 cd "$(grom worktree gh-42 --json | jq -r .path)"
@@ -45,18 +45,25 @@ cd "$(grom worktree gh-42 --json | jq -r .path)"
 Either by hand in that worktree, or hand it to your agent:
 
 ```sh
-grom autofix gh-42            # runs defaults.agent in a fresh worktree
-grom autofix gh-42 --dry-run  # see the exact command first
+grom autofix gh-42                              # runs defaults.agent in a fresh worktree
+grom autofix gh-42 --autonomy observe           # per-issue autonomy override
+grom autofix gh-42 --dry-run                    # see the exact command first
 ```
 
-Autofix streams to a task log; watch it in the dashboard or with:
+Autofix runs as a task; watch it in the dashboard or with:
 
 ```sh
 grom jobs
 grom logs <id> --tail
 ```
 
-Kill a runaway file with `grom autofix kill gh-42`.
+Kill a runaway fix with `grom autofix kill gh-42`. To drain several bugs at once:
+
+```sh
+grom autofix --next 3 --repo owner/repo --concurrency 2
+```
+
+Autofix uses ephemeral agent sessions, so runs don't clutter your agent's session list. See [Agents and autofix](/config/agents), [Autonomy](/config/autonomy), and [PR chaperone](/config/chaperone) for automatic follow-up on PR blockers.
 
 ## 5. Commit and push
 
@@ -70,12 +77,18 @@ If you want the PR body to close the bug, include the right keyword: `Closes #12
 
 ## 6. Open the PR
 
-PR creation is dashboard-only, because it needs a live branch list and an optional generated draft:
+From the CLI:
+
+```sh
+grom pr create owner/repo --title "Fix the thing" --body "Closes #42" [--base main] [--draft] [--push] [--json]
+```
+
+`<repo>` defaults to the current checkout, head defaults to the current branch, base defaults to the repo's default branch. A local-only head is rejected unless you pass `--push` (which pushes it first). Or use the dashboard:
 
 1. `grom serve`
-2. Repo view → **New PR**
+2. Repo view or PRs view → **New PR** (or the create-PR banner on an ahead branch)
 3. Pick head and base. A local-only head offers a push button first.
-4. Optionally **Generate** the title and body.
+4. Optionally **Generate** the title and body — uses your configured model, templates, extra instructions, and repo conventions (AGENTS.md / CLAUDE.md / `.grom/ship.md`). See [Templates and instructions](/config/templates).
 5. Create.
 
 ## 7. Watch the checks
@@ -86,15 +99,19 @@ grom watch owner/repo <pr> --foreground
 grom watch owner/repo <pr> --timeout 30m
 ```
 
+If checks fail, the dashboard's PR rail can start a checks autofix; the [PR chaperone](/config/chaperone) can do conflicts/checks/review feedback automatically.
+
 ## 8. Close the loop
 
 ```sh
 grom ship owner/repo <pr>
 ```
 
-`ship` gates on green, merges with your configured strategy, closes the bug and linked issues, prints the deploy hint, and cleans up the worktree. Add `--deploy` if you want the deploy to run rather than be suggested.
+`ship` gates on green (plus approvals/stale-base guards), merges with your configured strategy, closes the bug and linked issues, prints the deploy hint, and cleans up the worktree. Add `--deploy` to run the deploy (`--env staging` to limit it) rather than be suggested.
 
 ## Next
 
 - [Ship a PR](/recipes/ship-a-pr)
+- [PR safety](/config/pr-safety)
+- [Approvals](/config/approvals)
 - [Agents and autofix](/config/agents)
