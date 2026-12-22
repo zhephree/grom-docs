@@ -1,7 +1,7 @@
 # grom-docs update for public release
 
 **Date:** 2026-12-20 (updated 2026-12-22)
-**Status:** Pass A + Pass B merged in PR #1 (merge commit `a3fb90a`); 0.4.1 version-reference bump on branch `docs/version-0.4.1` (pending publish of `@zhephree/grom@0.4.1`).
+**Status:** Pass A + Pass B merged in PR #1 (merge commit `a3fb90a`); 0.4.1 references bumped in PR #2. Version numbers removed from the banner/install example so future releases don't need a docs PR.
 **Repo:** `zhephree/grom-docs` (going public, `main` at `a8a1981`, VitePress; live output currently 200 at `https://zhephree.github.io/grom-docs/`)
 **Paired grom plan:** `/Users/geoffreygauchet/tools/grom/docs/brainstorms/2026-12-20-public-release-and-docs.md`
 **Package name:** locked to **`@zhephree/grom`** (bin `grom`)
