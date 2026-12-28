@@ -309,7 +309,9 @@ Starts the dashboard in the foreground (`Ctrl+C` stops it); pidfile and log live
 ### `grom init`
 
 ```sh
-grom init [--force] [--json]
+grom init [--force] [--json] [--track machine|team] [--storage local|in-repo|sidecar] [--sync-repo owner/repo] [--repos all|none|1,2] [--bugs <src>] [--scm <host>] [--agent <cli>] [--dry-run] [--yes]
 ```
 
-Writes `~/.config/grom/config.json`. Refuses to overwrite an existing config without `--force`.
+Writes `~/.config/grom/config.json`; on a TTY it runs the setup wizard instead. `--json`, or a non-interactive shell without `--yes --track`, keeps the plain behavior: writes the defaults and prints them. Refuses to overwrite an existing config without `--force`.
+
+The wizard keeps existing settings and asks, in order: where to start (`--track machine|team`), which checkouts to track (`--repos all|none|1,2`), issue storage (`--storage local|in-repo|sidecar`, plus `--sync-repo owner/repo` for `sidecar`), and the defaults (`--bugs`, `--scm`, `--agent`). `--yes` takes the defaults without prompting; `--dry-run` prints the preview without saving.
