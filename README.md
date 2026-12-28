@@ -82,6 +82,10 @@ specs/                    # planning docs (outside docs/ on purpose)
 
 Fonts are byte-identical per family (Space Grotesk and JetBrains Mono ship one variable-ish file per weight), so Vite dedupes them into one hashed asset each. To update fonts, copy the `-latin.woff2` files from the grom repo's `dashboard/fonts/` into `docs/.vitepress/theme/fonts/`.
 
+## Analytics
+
+Page views go to GoatCounter — cookieless, no tracking across sites, Do Not Track respected. The script lives in `docs/.vitepress/config.mts` (`GOATCOUNTER_CODE`); it only records once the matching site exists at `https://<code>.goatcounter.com`. Dashboard: <https://grom.goatcounter.com>.
+
 ## Deploy
 
 Push to `main`. `.github/workflows/pages.yml` builds and publishes through GitHub Actions. Pull requests build (dead-link check + sync check) without deploying.

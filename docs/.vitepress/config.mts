@@ -1,5 +1,10 @@
 import { defineConfig } from 'vitepress'
 
+// Privacy-friendly, cookieless page views. Create the site at
+// https://www.goatcounter.com/signup and keep the code here in sync with the
+// <code>.goatcounter.com subdomain.
+const GOATCOUNTER_CODE = 'grom'
+
 export default defineConfig({
 	title: 'Grom',
 	description:
@@ -11,6 +16,15 @@ export default defineConfig({
 	head: [
 		['link', { rel: 'icon', type: 'image/svg+xml', href: '/grom-docs/logo.svg' }],
 		['meta', { name: 'theme-color', content: '#7c3aed' }],
+		[
+			'script',
+			{
+				async: true,
+				src: 'https://gc.zgo.at/count.js',
+				'data-goatcounter': `https://${GOATCOUNTER_CODE}.goatcounter.com/count`,
+				'data-goatcounter-settings': JSON.stringify({ respect_dnt: true }),
+			},
+		],
 	],
 
 	markdown: {
